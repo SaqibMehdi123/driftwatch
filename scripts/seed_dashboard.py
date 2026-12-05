@@ -131,7 +131,7 @@ SKILLS_B = [
 ]
 
 SKILL_PENDING = ("q4-board-deck",
-                 "Assembles the quarterly board deck from metrics warehouses with variance commentary.",
+                 "Builds the quarterly board deck from metrics warehouses with variance notes.",
                  "1. Pull quarterly metrics from the warehouse\n2. Compute variance vs plan\n"
                  "3. Draft commentary per section\n4. Export the board deck")
 
@@ -198,7 +198,7 @@ async def main(keep_db: bool) -> None:
     for name, desc, steps in SKILLS_A:
         files_a.update(skill_files(name, desc, steps))
     files_b: dict[str, str] = {}
-    for name, desc, steps in SKILLS_B + [SKILL_PENDING]:
+    for name, desc, steps in [*SKILLS_B, SKILL_PENDING]:
         files_b.update(skill_files(name, desc, steps))
 
     async with db.session() as s:
@@ -407,8 +407,8 @@ def _all(model):
 async def finalize(db: Database) -> None:
     async with db.session() as s:
         stats = await r.admin_stats(s)
-        drifts, _ = await r.list_drift_evals(s, org_id := (await r.list_org_ids(s))[0],
-                                             limit=200)
+        first_org = (await r.list_org_ids(s))[0]
+        drifts, _ = await r.list_drift_evals(s, first_org, limit=200)
         majors = sum(1 for d in drifts if d.verdict == "major")
         print("[12] admin stats:", {k: stats[k] for k in (
             "orgs", "active_skills", "runs_total", "runs_succeeded",
