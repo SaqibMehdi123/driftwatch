@@ -1,0 +1,26 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+*.db
+*.db-wal
+*.db-shm
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# runtime data (seeds, tokens, env with secrets, logs) - never commit
+data/
+*.log
+
+# node / next.js (console/)
+node_modules/
+.next/
+out/
+coverage/

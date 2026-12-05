@@ -1,0 +1,71 @@
+# DriftWatch - production-shaped local stack.
+# 2 stateless API replicas + 2 workers + Postgres.
+# Usage: docker compose up --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: driftwatch
+      POSTGRES_PASSWORD: driftwatch
+      POSTGRES_DB: driftwatch
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U driftwatch"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    environment: &appenv
+      DW_ENV: production
+      DW_LOG_LEVEL: INFO
+      DW_DATABASE_URL: postgresql+asyncpg://driftwatch:driftwatch@db:5432/driftwatch
+      DW_SECRET_KEY: ${DW_SECRET_KEY:?set DW_SECRET_KEY}
+      DW_ADMIN_API_KEY: ${DW_ADMIN_API_KEY:?set DW_ADMIN_API_KEY}
+      DW_MODEL_BACKEND: ${DW_MODEL_BACKEND:-mock}
+      DW_DEFAULT_PROVIDER: ${DW_DEFAULT_PROVIDER:-anthropic}
+      DW_SANDBOX_BACKEND: ${DW_SANDBOX_BACKEND:-local}
+      DW_EXTRA_GITHUB_TOKEN: ${DW_GITHUB_TOKEN:-}
+      DW_EXTRA_SLACK_WEBHOOK_URL: ${DW_SLACK_WEBHOOK_URL:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      replicas: 2
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.worker
+    environment: *appenv
+    depends_on:
+      db:
+        condition: service_healthy
+    deploy:
+      replicas: 2
+
+  web:
+    # DriftWatch console (Next.js). Same-origin proxy to the API tier:
+    # the browser only ever talks to :3000.
+    build:
+      context: ./console
+      dockerfile: Dockerfile.web
+    environment:
+      DW_BACKEND_URL: http://api:8000
+      DW_ADMIN_API_KEY: ${DW_ADMIN_API_KEY:?set DW_ADMIN_API_KEY}
+      # Demo seam for the login page; omit in real deployments.
+      DW_DEMO_TOKEN_FILE: ${DW_DEMO_TOKEN_FILE:-}
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
+
+volumes:
+  pgdata:

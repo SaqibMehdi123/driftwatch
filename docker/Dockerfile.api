@@ -1,0 +1,26 @@
+# API service (stateless; scale replicas behind a load balancer)
+FROM python:3.12-slim AS base
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY pyproject.toml README.md ./
+COPY driftwatch ./driftwatch
+RUN pip install .
+
+# non-root runtime user
+RUN useradd --create-home --uid 10001 driftwatch
+USER driftwatch
+
+EXPOSE 8000
+HEALTHCHECK --interval=15s --timeout=3s --start-period=10s \
+    CMD curl -sf http://127.0.0.1:8000/ready || exit 1
+
+CMD ["python", "-m", "driftwatch", "serve", "--host", "0.0.0.0", "--port", "8000"]

@@ -1,0 +1,31 @@
+# DriftWatch console (Next.js) - production image.
+# Multi-stage build ending in the standalone server (~150MB).
+#
+# Build context is the dashboard/ directory:
+#   docker build -f Dockerfile.web -t driftwatch-web .
+
+FROM node:24-alpine AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+
+FROM node:24-alpine AS build
+WORKDIR /app
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+FROM node:24-alpine AS run
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+RUN addgroup -S dw && adduser -S dw -G dw
+COPY --from=build --chown=dw:dw /app/.next/standalone ./
+COPY --from=build --chown=dw:dw /app/.next/static ./.next/static
+COPY --from=build --chown=dw:dw /app/public ./public
+USER dw
+EXPOSE 3000
+CMD ["node", "server.js"]

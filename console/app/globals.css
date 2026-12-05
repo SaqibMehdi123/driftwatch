@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ fonts */
+
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("./fonts/inter-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jbmono-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/jbmono-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* ------------------------------------------------------------------ tokens */
+/*
+ * Design language: "quiet chrome" (Linear / Vercel / Stripe school).
+ * - near-white canvas, white panels, 1px neutral borders (no shadows)
+ * - one accent color; green/amber/red reserved exclusively for state
+ * - hierarchy from type weight + spacing, numerals tabular in data
+ */
+
+@theme {
+  /* surfaces */
+  --color-page: #f6f7f9; /* app canvas */
+  --color-panel: #ffffff; /* cards, sidebar surfaces */
+  --color-panel2: #f4f5f8; /* quiet fills, table hover */
+
+  /* lines */
+  --color-edge: #e6e8ec; /* card + divider borders */
+  --color-edge2: #d5d8de; /* control borders, hover lines */
+
+  /* ink scale */
+  --color-ink: #101828; /* primary text */
+  --color-muted: #475467; /* secondary text */
+  --color-dim: #98a2b3; /* placeholders, timestamps */
+
+  /* single accent (indigo) */
+  --color-accent: #4f46e5;
+  --color-accent2: #4338ca;
+  --color-accentbg: #eef2ff;
+
+  /* semantic states: text + tinted background pairs */
+  --color-good: #067647;
+  --color-goodbg: #ecfdf3;
+  --color-warn: #b54708;
+  --color-warnbg: #fffaeb;
+  --color-bad: #b42318;
+  --color-badbg: #fef3f2;
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI",
+    Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo,
+    Consolas, monospace;
+
+  --shadow-pop: 0 4px 16px -2px rgb(16 24 40 / 0.08),
+    0 2px 4px -2px rgb(16 24 40 / 0.06);
+  --shadow-raised: 0 8px 24px -4px rgb(16 24 40 / 0.1),
+    0 2px 6px -2px rgb(16 24 40 / 0.06);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgb(79 70 229 / 0.18);
+}
+
+/* tabular numerals wherever data lives */
+table,
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #d0d4da;
+  border-radius: 6px;
+  border: 2px solid var(--color-page);
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ------------------------------------------------------------------ motion */
+
+@keyframes dw-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+.dw-pulse {
+  animation: dw-pulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.dw-spin {
+  animation: dw-spin 0.8s linear infinite;
+}
+
+@keyframes dw-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+.dw-shimmer {
+  background: linear-gradient(90deg, #eef0f3 25%, #f7f8fa 50%, #eef0f3 75%);
+  background-size: 200% 100%;
+  animation: dw-shimmer 1.4s linear infinite;
+}
+
+@keyframes dw-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.dw-in {
+  animation: dw-in 0.18s ease-out;
+}
+
+@keyframes dw-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.dw-toast-in {
+  animation: dw-toast-in 0.2s ease-out;
+}
